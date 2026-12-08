@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автомойка — макет лендинга</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  КАК ПЕРЕНОСИТЬ В ELEMENTOR
+  1. Каждая <section> = Container (Full Width), внутри вложенный Container 1140px (Boxed).
+  2. Шрифт Manrope и цвета из :root занесите в Site Settings → Global Fonts / Global Colors.
+  3. Пакеты услуг = 3 вложенных Container в строку (Row). Цены в них можно менять вручную.
+  4. Переключатель класса авто (легковой / кроссовер / внедорожник) работает на JS в конце файла.
+     В Elementor его проще перенести виджетом HTML целиком (блок «Пакеты и цены»)
+     или заменить виджетом Tabs, где в каждой вкладке свой набор цен.
+  5. Кнопки связи = виджет Button со ссылками:
+       позвонить:  tel:+70000000000
+       WhatsApp:   https://wa.me/70000000000
+       Telegram:   https://t.me/ваш_ник
+  6. Формы и отправки писем здесь нет, связь только по звонку и мессенджерам.
+-->
+
+<style>
+:root{
+  --aqua:#00b4d8;        /* основной цвет воды */
+  --aqua-dark:#0096b7;
+  --deep:#03396c;        /* тёмно-синий для заголовков */
+  --mint:#90e0ef;
+  --bg:#f0f9fc;
+  --text:#1d3347;
+  --muted:#5d7488;
+  --line:#d8e9f0;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Manrope',sans-serif;color:var(--text);background:#fff;line-height:1.6;}
+a{color:inherit;text-decoration:none;}
+
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px;}
+section{padding:90px 0;}
+.bg{background:var(--bg);}
+
+h1{font-size:56px;line-height:1.08;font-weight:800;color:var(--deep);}
+h2{font-size:38px;line-height:1.2;font-weight:800;color:var(--deep);margin-bottom:12px;}
+h3{font-size:20px;font-weight:700;color:var(--deep);margin-bottom:8px;}
+.tag{
+  display:inline-block;background:rgba(0,180,216,.12);color:var(--aqua-dark);
+  font-weight:700;font-size:13px;padding:6px 16px;border-radius:30px;margin-bottom:16px;
+}
+.lead{color:var(--muted);max-width:560px;}
+.head{margin-bottom:46px;}
+.center{text-align:center;}
+.center .lead{margin:0 auto;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:16px;
+  padding:16px 34px;border-radius:50px;transition:.2s;
+  background:var(--aqua);color:#fff;box-shadow:0 8px 20px rgba(0,180,216,.35);
+}
+.btn:hover{background:var(--aqua-dark);transform:translateY(-2px);}
+.btn--out{background:#fff;color:var(--deep);box-shadow:none;border:2px solid var(--line);}
+.btn--out:hover{background:var(--bg);border-color:var(--aqua);}
+.btn--wa{background:#25d366;box-shadow:0 8px 20px rgba(37,211,102,.3);}
+.btn--wa:hover{background:#1fb855;}
+.btn--tg{background:#2aabee;box-shadow:0 8px 20px rgba(42,171,238,.3);}
+.btn--tg:hover{background:#1e93cf;}
+
+/* ---------- 1. ШАПКА ---------- */
+.header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+.header .wrap{display:flex;align-items:center;justify-content:space-between;height:78px;}
+.logo{font-size:24px;font-weight:800;color:var(--deep);}
+.logo span{color:var(--aqua);}
+.nav{display:flex;gap:30px;font-weight:600;font-size:15px;color:var(--muted);}
+.nav a:hover{color:var(--aqua-dark);}
+.header .btn{padding:11px 24px;font-size:15px;box-shadow:none;}
+
+/* ---------- 2. ГЛАВНЫЙ ЭКРАН ---------- */
+/* Elementor: Container (Row): слева Heading, Text, Button, справа вложенный контейнер с фото/графикой */
+.hero{
+  padding:80px 0 100px;overflow:hidden;
+  background:linear-gradient(180deg,#e6f7fc 0%,#fff 100%);
+}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;}
+.hero h1 span{color:var(--aqua);}
+.hero p{font-size:18px;color:var(--muted);margin:22px 0 34px;max-width:500px;}
+.hero__btns{display:flex;gap:14px;flex-wrap:wrap;}
+.hero__facts{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap;}
+.fact b{display:block;font-size:28px;font-weight:800;color:var(--deep);}
+.fact span{font-size:13px;color:var(--muted);}
+
+/* Графика справа: круг с каплями, замените на фото автомобиля */
+.art{position:relative;height:420px;}
+.art__circle{
+  position:absolute;inset:20px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,#fff 0,#b8ecf8 35%,var(--aqua) 100%);
+  box-shadow:0 30px 60px rgba(0,180,216,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:130px;
+  /* для фото: background:url('/wp-content/uploads/2026/11/car.webp') center/cover; и уберите эмодзи */
+}
+.drop{
+  position:absolute;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  background:linear-gradient(135deg,#fff,var(--mint));
+  box-shadow:0 8px 20px rgba(0,180,216,.25);
+}
+.drop--1{width:44px;height:44px;top:10px;right:40px;}
+.drop--2{width:28px;height:28px;bottom:60px;left:0;}
+.drop--3{width:20px;height:20px;top:90px;left:20px;}
+
+/* ---------- 3. ПАКЕТЫ И ЦЕНЫ ---------- */
+.tabs{
+  display:inline-flex;background:#fff;border:1px solid var(--line);
+  border-radius:50px;padding:5px;margin-bottom:40px;gap:4px;
+}
+.tab{
+  border:0;background:transparent;cursor:pointer;font-family:inherit;
+  font-weight:700;font-size:15px;color:var(--muted);
+  padding:12px 26px;border-radius:40px;transition:.2s;
+}
+.tab.active{background:var(--aqua);color:#fff;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+.pack{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:36px 30px;text-align:left;transition:.25s;position:relative;
+}
+.pack:hover{transform:translateY(-8px);box-shadow:0 24px 50px rgba(3,57,108,.1);}
+.pack--top{border:2px solid var(--aqua);}
+.pack--top::before{
+  content:"Выбирают чаще всего";position:absolute;top:-14px;left:30px;
+  background:var(--aqua);color:#fff;font-size:12px;font-weight:700;
+  padding:4px 14px;border-radius:20px;
+}
+.pack h3{font-size:24px;}
+.pack small{color:var(--muted);font-size:14px;}
+.pack .sum{font-size:46px;font-weight:800;color:var(--deep);margin:16px 0 4px;line-height:1;}
+.pack .sum span{font-size:20px;font-weight:600;color:var(--muted);}
+.pack ul{list-style:none;margin:22px 0 26px;font-size:14px;}
+.pack li{padding:9px 0 9px 28px;position:relative;border-bottom:1px solid var(--line);}
+.pack li::before{
+  content:"✓";position:absolute;left:0;top:9px;color:var(--aqua);font-weight:800;
+}
+.pack li.off{color:#a6b8c5;}
+.pack li.off::before{content:"–";color:#a6b8c5;}
+.pack .btn{width:100%;}
+.note{margin-top:26px;font-size:13px;color:var(--muted);text-align:center;}
+
+/* ---------- 4. ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ ---------- */
+/* Elementor: виджет Price List в 2 колонки */
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;max-width:900px;margin:0 auto;}
+.ex{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:20px 0;border-bottom:1px dashed var(--line);
+}
+.ex b{font-weight:600;color:var(--deep);}
+.ex small{display:block;color:var(--muted);font-size:13px;font-weight:400;}
+.ex span{color:var(--aqua-dark);font-weight:800;white-space:nowrap;}
+
+/* ---------- 5. КАК ЭТО ПРОХОДИТ ---------- */
+/* Elementor: 3 Container в строку, номер = Heading */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+.step{text-align:center;padding:10px 20px;}
+.step__n{
+  width:72px;height:72px;margin:0 auto 20px;border-radius:50%;
+  background:var(--aqua);color:#fff;font-size:28px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(0,180,216,.35);
+}
+.step p{font-size:14px;color:var(--muted);}
+
+/* ---------- 6. ПОЧЕМУ МЫ ---------- */
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+.why__item{
+  background:#fff;border-radius:var(--radius);padding:30px 24px;
+  border:1px solid var(--line);
+}
+.why__ico{font-size:34px;margin-bottom:14px;}
+.why__item p{font-size:14px;color:var(--muted);}
+
+/* ---------- 7. КОНТАКТЫ (без формы) ---------- */
+.contact{
+  background:linear-gradient(135deg,var(--deep),#05508f);
+  border-radius:28px;padding:60px;color:#fff;
+  display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;
+}
+.contact h2{color:#fff;}
+.contact .lead{color:#bcd8ee;}
+.c-item{margin-bottom:22px;}
+.c-item small{display:block;color:#9fc4e0;font-size:13px;}
+.c-item b{font-size:21px;font-weight:700;}
+.c-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;}
+.map{
+  min-height:340px;border-radius:var(--radius);background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;color:#bcd8ee;font-size:14px;
+}
+
+/* ---------- 8. ПОДВАЛ ---------- */
+.footer{padding:30px 0;font-size:13px;color:var(--muted);}
+.footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+/* Кнопка «Позвонить» на телефоне */
+.callbar{display:none;}
+
+/* ---------- АДАПТИВ ---------- */
+@media (max-width:1024px){
+  h1{font-size:44px;}
+  .hero .wrap,.contact{grid-template-columns:1fr;}
+  .art{height:320px;max-width:360px;margin:0 auto;}
+  .art__circle{font-size:100px;}
+  .grid-3{grid-template-columns:1fr;max-width:480px;margin:0 auto;}
+  .why{grid-template-columns:1fr 1fr;}
+  .nav{display:none;}
+}
+@media (max-width:767px){
+  section{padding:60px 0;}
+  h1{font-size:34px;}
+  h2{font-size:28px;}
+  .hero{padding:50px 0 60px;}
+  .tabs{flex-direction:column;border-radius:20px;width:100%;}
+  .tab{width:100%;}
+  .extra,.steps,.why{grid-template-columns:1fr;}
+  .contact{padding:34px 24px;}
+  .header .btn{display:none;}
+  .callbar{
+    display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:var(--aqua);color:#fff;text-align:center;font-weight:700;padding:16px;
+  }
+  body{padding-bottom:54px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========== 1. ШАПКА ========== -->
+<header class="header">
+  <div class="wrap">
+    <a href="#top" class="logo">Аква<span>Блеск</span></a>
+    <nav class="nav">
+      <a href="#prices">Цены</a>
+      <a href="#extra">Доп. услуги</a>
+      <a href="#how">Как проходит</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a href="tel:+70000000000" class="btn">+7 (000) 000-00-00</a>
+  </div>
+</header>
+
+<!-- ========== 2. ГЛАВНЫЙ ЭКРАН ========== -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="tag">Автомойка в Пугачёве</span>
+      <h1>Ваш автомобиль снова <span>как новый</span></h1>
+      <p>Бережная мойка кузова и салона качественной химией и мягкими материалами, без царапин и разводов.</p>
+      <div class="hero__btns">
+        <a href="#prices" class="btn">Смотреть цены</a>
+        <a href="tel:+70000000000" class="btn btn--out">Позвонить</a>
+      </div>
+      <div class="hero__facts">
+        <div class="fact"><b>20 мин</b><span>экспресс-мойка</span></div>
+        <div class="fact"><b>Бережно</b><span>для лакокрасочного покрытия</span></div>
+        <div class="fact"><b>9–21</b><span>ежедневно</span></div>
+      </div>
+    </div>
+
+    <div class="art">
+      <div class="art__circle">🚗</div>
+      <div class="drop drop--1"></div>
+      <div class="drop drop--2"></div>
+      <div class="drop drop--3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. ПАКЕТЫ И ЦЕНЫ ========== -->
+<section class="bg" id="prices">
+  <div class="wrap center">
+    <div class="head">
+      <span class="tag">Стоимость</span>
+      <h2>Пакеты услуг</h2>
+      <p class="lead">Выберите класс автомобиля, и цены пересчитаются.</p>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-i="0">Легковой</button>
+      <button class="tab" data-i="1">Кроссовер</button>
+      <button class="tab" data-i="2">Внедорожник</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="pack">
+        <h3>Экспресс</h3><small>Быстро освежить кузов</small>
+        <div class="sum"><b data-p="500,600,700">500</b><span> ₽</span></div>
+        <ul>
+          <li>Бесконтактная мойка кузова</li>
+          <li>Сушка кузова</li>
+          <li class="off">Пылесос салона</li>
+          <li class="off">Мойка стёкол изнутри</li>
+          <li class="off">Чернение резины</li>
+        </ul>
+        <a href="tel:+70000000000" class="btn btn--out">Записаться по звонку</a>
+      </div>
+
+      <div class="pack pack--top">
+        <h3>Комплекс</h3><small>Кузов и салон</small>
+        <div class="sum"><b data-p="900,1100,1300">900</b><span> ₽</span></div>
+        <ul>
+          <li>Бесконтактная мойка кузова</li>
+          <li>Сушка кузова</li>
+          <li>Пылесос салона и багажника</li>
+          <li>Мойка стёкол изнутри</li>
+          <li>Чернение резины</li>
+        </ul>
+        <a href="tel:+70000000000" class="btn">Записаться по звонку</a>
+      </div>
+
+      <div class="pack">
+        <h3>Премиум</h3><small>Максимальный уход</small>
+        <div class="sum"><b data-p="1700,2000,2400">1 700</b><span> ₽</span></div>
+        <ul>
+          <li>Всё из пакета «Комплекс»</li>
+          <li>Мойка порогов и арок</li>
+          <li>Протирка пластика салона</li>
+          <li>Воск для кузова</li>
+          <li>Обработка уплотнителей дверей</li>
+        </ul>
+        <a href="tel:+70000000000" class="btn btn--out">Записаться по звонку</a>
+      </div>
+    </div>
+    <p class="note">Цены примерные, замените их на реальные. Для сильно загрязнённых автомобилей стоимость уточняется на месте.</p>
+  </div>
+</section>
+
+<!-- ========== 4. ДОПОЛНИТЕЛЬНЫЕ УСЛУГИ ========== -->
+<section id="extra">
+  <div class="wrap">
+    <div class="head center">
+      <span class="tag">Дополнительно</span>
+      <h2>Дополнительные услуги</h2>
+    </div>
+    <div class="extra">
+      <div class="ex"><b>Химчистка салона<small>Сиденья, потолок, коврики</small></b><span>от 4 000 ₽</span></div>
+      <div class="ex"><b>Мойка двигателя<small>Безопасная очистка подкапотного пространства</small></b><span>от 800 ₽</span></div>
+      <div class="ex"><b>Полировка кузова<small>Удаление мелких царапин</small></b><span>от 6 000 ₽</span></div>
+      <div class="ex"><b>Удаление битума и смолы<small>Локальная очистка</small></b><span>от 500 ₽</span></div>
+      <div class="ex"><b>Озонирование салона<small>Устранение посторонних запахов</small></b><span>от 700 ₽</span></div>
+      <div class="ex"><b>Чистка кожи<small>Очистка и защитная пропитка</small></b><span>от 1 500 ₽</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. КАК ЭТО ПРОХОДИТ ========== -->
+<section class="bg" id="how">
+  <div class="wrap">
+    <div class="head center">
+      <span class="tag">Порядок</span>
+      <h2>Как проходит мойка</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step__n">1</div><h3>Заезд и осмотр</h3><p>Осматриваем автомобиль и обсуждаем, что нужно помыть.</p></div>
+      <div class="step"><div class="step__n">2</div><h3>Мойка</h3><p>Моем кузов и салон выбранным пакетом, пока вы ждёте или занимаетесь делами.</p></div>
+      <div class="step"><div class="step__n">3</div><h3>Проверка и выдача</h3><p>Вместе проверяем результат и отдаём чистый автомобиль.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. ПОЧЕМУ МЫ ========== -->
+<section>
+  <div class="wrap">
+    <div class="head center">
+      <span class="tag">Преимущества</span>
+      <h2>Почему к нам возвращаются</h2>
+    </div>
+    <div class="why">
+      <div class="why__item"><div class="why__ico">🧴</div><h3>Качественная химия</h3><p>Используем безопасные для покрытия средства.</p></div>
+      <div class="why__item"><div class="why__ico">🧽</div><h3>Мягкие материалы</h3><p>Микрофибра и чистые салфетки без царапин.</p></div>
+      <div class="why__item"><div class="why__ico">⏱️</div><h3>Без долгого ожидания</h3><p>Экспресс-мойка занимает около 20 минут.</p></div>
+      <div class="why__item"><div class="why__ico">🛡️</div><h3>Ответственность</h3><p>Отвечаем за сохранность автомобиля и вещей в салоне.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. КОНТАКТЫ (без формы) ========== -->
+<section style="padding-top:0;" id="contacts">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <span class="tag" style="background:rgba(255,255,255,.15);color:#fff;">Контакты</span>
+        <h2>Ждём вас на мойке</h2>
+        <p class="lead" style="margin-bottom:28px;">Приезжайте без записи или позвоните, чтобы уточнить свободное время.</p>
+
+        <div class="c-item"><small>Адрес</small><b>г. Пугачёв, ул. Примерная, 1</b></div>
+        <div class="c-item"><small>Телефон</small><b><a href="tel:+70000000000">+7 (000) 000-00-00</a></b></div>
+        <div class="c-item"><small>График работы</small><b>Ежедневно 9:00–21:00</b></div>
+
+        <div class="c-btns">
+          <a href="tel:+70000000000" class="btn">Позвонить</a>
+          <a href="https://wa.me/70000000000" class="btn btn--wa" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://t.me/your_nick" class="btn btn--tg" target="_blank" rel="noopener">Telegram</a>
+        </div>
+      </div>
+      <div class="map">Здесь карта (Google Maps / Яндекс.Карты)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. ПОДВАЛ ========== -->
+<footer class="footer">
+  <div class="wrap">
+    <span>© 2026 АкваБлеск. Все права защищены</span>
+    <span>г. Пугачёв</span>
+  </div>
+</footer>
+
+<a href="tel:+70000000000" class="callbar">Позвонить на мойку</a>
+
+<!-- Переключатель класса автомобиля: меняет цены в пакетах -->
+<script>
+(function(){
+  var tabs = document.querySelectorAll("#tabs .tab");
+  var prices = document.querySelectorAll("[data-p]");
+
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      var i = Number(tab.getAttribute("data-i"));
+      tabs.forEach(function(t){ t.classList.remove("active"); });
+      tab.classList.add("active");
+      prices.forEach(function(el){
+        var list = el.getAttribute("data-p").split(",");
+        el.textContent = fmt(list[i]);
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
